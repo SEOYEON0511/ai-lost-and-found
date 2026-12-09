@@ -1,0 +1,10 @@
+requests
+pandas
+python-dotenv
+ultralytics
+openai
+pillow
+gradio
+azure-cognitiveservices-speech
+azure-ai-documentintelligence
+azure-core

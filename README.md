@@ -6,7 +6,7 @@
 
 <img width="907" height="911" alt="main" src="https://github.com/user-attachments/assets/5d82d04e-871a-4853-ac0a-653c5878ca7e" />
 ---
-
+ 
 ## 주요 기능
 
 | 입력 방식 | 처리 흐름 |

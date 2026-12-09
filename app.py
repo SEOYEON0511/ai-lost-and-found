@@ -2,7 +2,6 @@ import os
 import html
 import re
 
- 
 import gradio as gr
 
 # 2~5단계 모듈 임포트
@@ -32,14 +31,26 @@ def clean(value, default="-") -> str:
 
 
 # =====================================
-# 커스텀 CSS (모던 SaaS 대시보드 스타일)
+# 커스텀 CSS  —  컨셉: "유실물 보관표(Tag) + 접수증"
+# 종이 질감 배경 / 굵은 잉크 테두리 / 하드 섀도 / 주황 태그 포인트
 # =====================================
 CUSTOM_CSS = """
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap');
 
-/* ---------- 전체 배경 / 폰트 ---------- */
+:root {
+    --paper: #f3ecde;
+    --card: #fffaf0;
+    --ink: #17233b;
+    --orange: #ff5a1f;
+    --yellow: #ffc933;
+    --muted: #6b7280;
+}
+
+/* ---------- 전체 배경: 종이 + 도트 ---------- */
 html, body, gradio-app, .gradio-container, .main, .app {
-    background-color: #f4f6fb !important;
+    background-color: var(--paper) !important;
+    background-image: radial-gradient(#d8ccb2 1.1px, transparent 1.1px) !important;
+    background-size: 20px 20px !important;
 }
 
 html, body {
@@ -48,239 +59,146 @@ html, body {
 }
 
 body, .gradio-container {
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif !important;
-    color: #1e293b !important;
-    word-break: keep-all;          /* 한글 단어 단위 줄바꿈 */
-    overflow-wrap: anywhere;       /* 긴 ID/URL은 넘치지 않게 */
+    font-family: 'Noto Sans KR', -apple-system, system-ui, sans-serif !important;
+    color: var(--ink) !important;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
 }
 
 .gradio-container {
-    max-width: 1360px !important;
+    max-width: 1240px !important;
     margin: 0 auto !important;
     padding: 24px !important;
 }
 
-/* 하단 "API를 통해 사용 · Gradio로 제작됨 · 설정" 숨김 */
-footer {
-    display: none !important;
-}
+footer { display: none !important; }
 
-/* ---------- 상단 로고 바 ---------- */
+/* ---------- 상단 바 ---------- */
 .site-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 14px 22px;
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    padding: 6px 4px 0;
 }
 
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
+.brand { display: flex; align-items: center; gap: 12px; }
 
 .brand-mark {
-    width: 42px;
-    height: 42px;
+    width: 44px; height: 44px;
+    background: var(--orange);
+    border: 2.5px solid var(--ink);
     border-radius: 12px;
-    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.32);
+    box-shadow: 3px 3px 0 var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    transform: rotate(-6deg);
 }
 
 .brand-name {
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.6px;
-    color: #0f172a;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+    color: var(--ink);
     line-height: 1;
 }
 
 .brand-name .brand-ai {
-    background: linear-gradient(135deg, #2563eb, #4f46e5);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    margin-right: 4px;
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 1px 7px 2px;
+    margin-right: 6px;
+    font-size: 20px;
+    vertical-align: 2px;
 }
 
 .brand-tag {
+    font-family: 'Space Mono', monospace;
     font-size: 12px;
-    font-weight: 600;
-    color: #64748b;
-    background: #f1f5f9;
-    border: 1px solid #e2e8f0;
-    padding: 5px 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--ink);
+    border: 2px solid var(--ink);
     border-radius: 999px;
-    letter-spacing: 0.2px;
+    padding: 5px 14px;
+    background: var(--card);
 }
 
-/* ---------- 히어로 (박스 없이 밝게) ---------- */
+/* ---------- 히어로 ---------- */
 .hero {
-    text-align: center;
-    padding: 44px 16px 36px;
-    background:
-        radial-gradient(ellipse 60% 70% at 50% 0%, rgba(59, 130, 246, 0.14), transparent 70%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 36px 8px 22px;
 }
 
 .hero-eyebrow {
-    display: inline-block;
-    font-size: 12.5px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
     font-weight: 700;
-    color: #2563eb;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    padding: 5px 14px;
-    border-radius: 999px;
-    margin-bottom: 16px;
+    letter-spacing: 3px;
+    color: var(--orange);
+    margin-bottom: 14px;
 }
 
 .hero-headline {
-    font-size: clamp(26px, 4vw, 38px);
-    font-weight: 800;
-    letter-spacing: -1px;
-    line-height: 1.3;
-    color: #0f172a;
-    margin: 0 0 12px 0;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(46px, 7.5vw, 88px);
+    line-height: 1.08;
+    letter-spacing: -2px;
+    color: var(--ink);
+    margin: 0 0 18px 0;
 }
 
-.hero-headline .grad {
-    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+.hero-headline .hl {
+    background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%);
+    padding: 0 6px;
 }
 
 .hero-desc {
-    font-size: 15.5px;
-    color: #64748b;
+    font-size: 16px;
+    color: #475569;
     line-height: 1.7;
     margin: 0;
 }
 
-/* ---------- 좌/우 패널 공통 ---------- */
-.input-panel, .result-panel {
-    background: #ffffff !important;
-    border-radius: 18px !important;
-    padding: 24px !important;
-    border: 1px solid #e2e8f0 !important;
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
-}
-.input-panel,
-.result-panel {
-    justify-content: flex-start !important;
+.hero-tag {
+    flex-shrink: 0;
+    transform-origin: 70px 0;
+    animation: swing 3.4s ease-in-out infinite;
 }
 
-/* 안쪽 블록이 남는 공간을 차지하지 않게 */
-.input-panel > *,
-.result-panel > * {
-    flex-grow: 0 !important;
+@keyframes swing {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
 }
 
-.result-panel {
-    justify-content: flex-start !important;
+/* 흐르는 띠 */
+.ticker {
+    overflow: hidden;
+    background: var(--ink);
+    border-radius: 12px;
+    margin: 0 0 22px;
+    padding: 9px 0;
 }
 
-/* 두 패널 제목 정렬 */
-.panel-title h3 {
-    margin: 0 0 14px 0 !important;
-    font-size: 17px !important;
-    font-weight: 800 !important;
-    line-height: 1.3 !important;
+.ticker-track {
+    display: inline-flex;
+    white-space: nowrap;
+    animation: slide 28s linear infinite;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--yellow);
 }
 
-/* ---------- 탭 ---------- */
-.tab-nav button,
-.tab-wrapper button,
-.tab-container button {
-    font-weight: 600 !important;
-    font-size: 13.5px !important;
-    padding: 8px 12px !important;
-    white-space: nowrap !important;
-}
+.ticker-track span { padding: 0 22px; }
+.ticker-track span:nth-child(even) { color: var(--card); }
 
-.tab-nav button.selected,
-.tab-wrapper button.selected,
-.tab-container button.selected {
-    color: #2563eb !important;
-    border-bottom: 2.5px solid #2563eb !important;
-    background: #eff6ff !important;
-    border-radius: 10px 10px 0 0 !important;
-}
-
-/* 탭 안쪽 이중 테두리 제거 */
-.input-panel .tabitem {
-    border: none !important;
-    padding: 12px 0 0 0 !important;
-    background: transparent !important;
-}
-
-/* '더보기(…)' 메뉴 숨김 */
-.overflow-menu {
-    display: none !important;
-}
-
-/* ---------- 검색 버튼 ---------- */
-button.primary-search-btn {
-    white-space: nowrap !important;
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
-    border: none !important;
-    color: white !important;
-    font-weight: 700 !important;
-    font-size: 15px !important;
-    padding: 12px 20px !important;
-    border-radius: 12px !important;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
-    transition: all 0.2s ease !important;
-    margin-top: 8px !important;
-}
-
-button.primary-search-btn:hover {
-    transform: translateY(-1px) !important;
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.38) !important;
-}
-
-/* ---------- 결과 카드 hover ---------- */
-.result-card {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.result-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10) !important;
-}
-
-/* ---------- 음성 브리핑 (결과 하단, 컴팩트) ---------- */
-.tts-box {
-    margin-top: 16px !important;
-}
-
-/* 탭 안 입력 영역 여백/테두리 정리 */
-.input-panel .form {
-    border: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    padding: 0 !important;
-}
-
-.input-panel input,
-.input-panel textarea {
-    background: #f1f5f9 !important;
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 10px !important;
-}
-
-.input-panel input:focus,
-.input-panel textarea:focus {
-    background: #ffffff !important;
-    border-color: #3b82f6 !important;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
+@keyframes slide {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
 }
 
 .hero-wrap {
@@ -290,37 +208,477 @@ button.primary-search-btn:hover {
     box-shadow: none !important;
 }
 
+/* ---------- 좌/우 패널 ---------- */
+.input-panel, .result-panel {
+    background: var(--card) !important;
+    border: 2.5px solid var(--ink) !important;
+    border-radius: 22px !important;
+    padding: 26px !important;
+    box-shadow: 7px 7px 0 var(--ink) !important;
+    justify-content: flex-start !important;
+}
+
+.input-panel > *, .result-panel > * { flex-grow: 0 !important; }
+
+.panel-title h3 {
+    margin: 0 0 16px 0 !important;
+    font-family: 'Black Han Sans', sans-serif !important;
+    font-size: 22px !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.3px !important;
+    color: var(--ink) !important;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.panel-title h3::before {
+    content: "";
+    width: 14px; height: 14px;
+    background: var(--orange);
+    border: 2.5px solid var(--ink);
+    border-radius: 4px;
+    transform: rotate(45deg);
+}
+
+/* ---------- 탭: 번호표 스타일 ---------- */
+.tab-nav, .tab-wrapper, .tab-container { border-bottom: 2.5px solid var(--ink) !important; }
+
+.tab-nav button, .tab-wrapper button, .tab-container button {
+    font-weight: 800 !important;
+    font-size: 14px !important;
+    padding: 9px 14px !important;
+    white-space: nowrap !important;
+    color: var(--muted) !important;
+    border-radius: 10px 10px 0 0 !important;
+}
+
+.tab-nav button.selected, .tab-wrapper button.selected, .tab-container button.selected {
+    color: var(--card) !important;
+    background: var(--ink) !important;
+    border-bottom: none !important;
+}
+
+.input-panel .tabitem {
+    border: none !important;
+    padding: 14px 0 0 0 !important;
+    background: transparent !important;
+}
+
+.overflow-menu { display: none !important; }
+
+/* ---------- 입력칸 ---------- */
+.input-panel .form {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+.input-panel input, .input-panel textarea {
+    background: #fffdf7 !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: 10px !important;
+    color: var(--ink) !important;
+}
+
+.input-panel input:focus, .input-panel textarea:focus {
+    border-color: var(--orange) !important;
+    box-shadow: 3px 3px 0 var(--orange) !important;
+}
+
+/* ---------- 검색 버튼 ---------- */
+button.primary-search-btn {
+    white-space: nowrap !important;
+    background: var(--orange) !important;
+    border: 2.5px solid var(--ink) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    font-size: 16px !important;
+    padding: 13px 20px !important;
+    border-radius: 12px !important;
+    box-shadow: 4px 4px 0 var(--ink) !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+    margin-top: 10px !important;
+}
+
+button.primary-search-btn:hover {
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 6px 6px 0 var(--ink) !important;
+}
+
+button.primary-search-btn:active {
+    transform: translate(3px, 3px) !important;
+    box-shadow: 1px 1px 0 var(--ink) !important;
+}
+
 /* 사진 업로드 박스 */
 .upload-box {
     border-radius: 12px !important;
     overflow: hidden !important;
-    background: #f1f5f9 !important;
-    border: 1px dashed #cbd5e1 !important;
+    background: #fffdf7 !important;
+    border: 2px dashed var(--ink) !important;
+}
+.upload-box img { object-fit: contain !important; }
+.upload-box .icon-button-wrapper { display: none !important; }
+
+.tts-box {
+    margin-top: 18px !important;
+}
+/* ---------- 검색 조건 칩 ---------- */
+.q-box {
+    background: #fffdf7;
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
 }
 
-.upload-box img {
-    object-fit: contain !important;
+.q-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 10px;
 }
 
-/* 사진 박스 위 아이콘 숨김 */
-.upload-box .icon-button-wrapper {
-    display: none !important;
+.chip {
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 4px 11px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
 }
 
+.note-box {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--card);
+    border-left: 5px solid var(--orange);
+    border-radius: 6px;
+    font-size: 13.5px;
+    color: #475569;
+    line-height: 1.55;
+}
+
+.advice {
+    margin-bottom: 14px;
+    padding: 11px 16px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 3px 3px 0 var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+/* ---------- 결과: 보관표(티켓) 카드 ---------- */
+.ticket {
+    display: flex;
+    align-items: stretch;
+    background: #fffdf7;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ticket:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--ink);
+}
+
+.t-stub {
+    width: 62px;
+    flex-shrink: 0;
+    background: var(--ink);
+    color: var(--card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-right: 2.5px dashed var(--card);
+}
+
+.ticket.first .t-stub { background: var(--orange); border-right-color: var(--ink); }
+
+.t-no {
+    font-family: 'Space Mono', monospace;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.t-lab {
+    font-family: 'Space Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    opacity: 0.85;
+}
+
+.t-img {
+    width: 122px;
+    flex-shrink: 0;
+    background: #efe6d2;
+    border-right: 2.5px solid var(--ink);
+    display: flex;
+}
+
+.t-img img { width: 100%; height: 100%; min-height: 122px; }
+
+.t-body {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.t-name { font-size: 18px; font-weight: 800; color: var(--ink); }
+.t-cl { font-size: 12.5px; color: var(--muted); margin-left: 6px; }
+
+.t-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 13px;
+    color: #334155;
+}
+
+.t-meta b {
+    font-family: 'Space Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-right: 5px;
+}
+
+.t-desc {
+    font-size: 12.5px;
+    color: #475569;
+    line-height: 1.5;
+    background: #f6efe0;
+    border-radius: 8px;
+    padding: 7px 10px;
+}
+
+.t-score {
+    width: 104px;
+    flex-shrink: 0;
+    padding: 14px 14px 14px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 7px;
+}
+
+.t-pct {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 36px;
+    line-height: 1;
+    color: var(--ink);
+}
+
+.t-pct small { font-size: 16px; margin-left: 1px; }
+
+.t-bar {
+    width: 100%;
+    height: 11px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--card);
+    overflow: hidden;
+}
+
+.t-bar i { display: block; height: 100%; }
+
+.stamp {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--orange);
+    border: 2px solid var(--orange);
+    border-radius: 6px;
+    padding: 1px 7px;
+    margin-left: 8px;
+    transform: rotate(-3deg);
+    vertical-align: 2px;
+}
+
+/* ---------- 빈 화면 ---------- */
+.empty {
+    text-align: center;
+    padding: 50px 16px;
+    background: #fffdf7;
+    border: 2.5px dashed var(--ink);
+    border-radius: 18px;
+}
+
+.empty .e-title { font-family: 'Black Han Sans', sans-serif; font-size: 24px; margin: 12px 0 8px; color: var(--ink); }
+.empty .e-desc { font-size: 13.5px; color: #475569; line-height: 1.8; }
+
+@media (max-width: 760px) {
+    .hero-tag { display: none; }
+    .t-img { width: 90px; }
+    .t-score { width: 82px; }
+}
+/* ===== 수정 패치 ===== */
+
+/* 1) 흐르는 띠 글자색: 노랑/흰색 교차 */
+.ticker .ticker-track span {
+    color: #ffc933 !important;
+    background: transparent !important;
+}
+.ticker .ticker-track span:nth-child(even) {
+    color: #fffaf0 !important;
+}
+
+/* 2) AI 음성 브리핑 박스 잘림 방지 */
+.input-panel > *,
+.result-panel > * {
+    flex-shrink: 0 !important;
+}
+.result-panel {
+    height: auto !important;
+    overflow: visible !important;
+}
+.tts-box {
+    min-height: 150px !important;
+    overflow: visible !important;
+    background: #fffdf7 !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: 14px !important;
+}
+
+/* 3) 순위 박스 글자색 (2위부터 안 보이던 문제) */
+.ticket .t-stub,
+.ticket .t-stub div {
+    color: #fffaf0 !important;
+}
+
+/* 4) 카드 크기 통일 (순위 박스와 일치율 바) */
+.ticket {
+    flex-shrink: 0 !important;
+    min-height: 144px;
+}
+.t-score {
+    width: 112px !important;
+}
+.t-bar {
+    flex: 0 0 11px !important;
+    height: 11px !important;
+    width: 100% !important;
+}
+.t-bar i {
+    height: 100% !important;
+}
+/* 카드 레이아웃 개선 */
+.t-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.t-titles {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.t-cl {
+    display: inline-block;
+    margin: 0 !important;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #475569;
+    background: #efe6d2;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 1px 10px;
+}
+
+.t-score {
+    width: 92px !important;
+    padding: 0 !important;
+    flex-shrink: 0;
+    align-items: flex-end;
+    justify-content: flex-start;
+}
+
+.t-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    border-radius: 10px;
+    padding: 8px 12px; 
+}
+/* ===== 안내 카드 간격 정리 ===== */
+
+/* HTML 블록 기본 여백 제거: 카드가 제목과 같은 선에서 시작 */
+.result-panel .prose,
+.result-panel .html-container,
+.result-panel [class*="html"] {
+    padding: 0 !important;
+}
+
+/* 패널 안 블록 사이 간격 통일 */
+.result-panel {
+    gap: 14px !important;
+}
+
+/* 안내 카드: 패널을 꽉 채우고 내용은 정중앙 */
+.empty {
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px !important;
+}
+
+.empty svg {
+    display: block;
+    margin: 0 auto;
+}
+
+.empty .e-title {
+    margin: 16px 0 10px !important;
+}
+
+.empty .e-desc {
+    max-width: 420px;
+    line-height: 1.9;
+}
 """
-
 
 
 # =====================================
 # 검색 결과 HTML 카드 빌더
 # =====================================
 
-def _chip(label: str, value: str, bg: str, border: str, color: str) -> str:
-    return (
-        f"<span style='background:{bg}; border:1px solid {border}; color:{color}; "
-        f"padding:5px 13px; border-radius:999px; font-size:13.5px; font-weight:600;'>"
-        f"{esc(label)}: {esc(value)}</span>"
-    )
+CHIP_COLORS = {
+    "item": "#ffc933",
+    "color": "#ffb9a0",
+    "place": "#b9ecd6",
+    "date": "#bfe0ff",
+}
+
+
+def _chip(label: str, value: str, bg: str) -> str:
+    return f"<span class='chip' style='background:{bg};'>{esc(label)} · {esc(value)}</span>"
 
 
 def build_query_summary_html(query: dict, extra_badges: list = None, ai_note: str = "") -> str:
@@ -330,60 +688,43 @@ def build_query_summary_html(query: dict, extra_badges: list = None, ai_note: st
     lost_date = query.get("lost_date") or "선택 안함"
 
     chips = [
-        _chip("물품", item_name, "#eff6ff", "#bfdbfe", "#1d4ed8"),
-        _chip("색상", color, "#f5f3ff", "#ddd6fe", "#6d28d9"),
-        _chip("장소", place, "#ecfdf5", "#a7f3d0", "#047857"),
-        _chip("분실일", lost_date, "#fffbeb", "#fde68a", "#b45309"),
+        _chip("물품", item_name, CHIP_COLORS["item"]),
+        _chip("색상", color, CHIP_COLORS["color"]),
+        _chip("장소", place, CHIP_COLORS["place"]),
+        _chip("분실일", lost_date, CHIP_COLORS["date"]),
     ]
 
     if extra_badges:
         for label, val in extra_badges:
-            chips.append(
-                "<span style='background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; "
-                "padding:5px 12px; border-radius:999px; font-size:13px; font-weight:500;'>"
-                f"<b style='color:#0f172a;'>{esc(label)}:</b> {esc(val)}</span>"
-            )
+            chips.append(_chip(label, val, "#ffffff"))
 
     # ai_note 는 핸들러에서 이미 이스케이프된 안전한 HTML 이라고 가정
-    note_html = ""
-    if ai_note:
-        note_html = f"""
-        <div style="margin-top:12px; padding:10px 14px; background:#f8fafc; border-left:3.5px solid #3b82f6; border-radius:6px; font-size:13.5px; color:#475569; line-height:1.5;">
-            {ai_note}
-        </div>
-        """
+    note_html = f"<div class='note-box'>{ai_note}</div>" if ai_note else ""
 
     return f"""
-    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:18px 20px; margin-bottom:16px; box-shadow:0 2px 10px rgba(15,23,42,0.03);">
-        <div style="font-size:13px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:10px;">
-            AI 추출 검색 조건
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            {''.join(chips)}
-        </div>
+    <div class="q-box">
+        <div class="q-title">ACCEPTED · 접수된 검색 조건</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">{''.join(chips)}</div>
         {note_html}
     </div>
     """
+
+
 def build_advice_html(best_score: float) -> str:
     """최고 일치율에 따른 안내 배너"""
     if best_score >= 80:
-        bg, bd, fg = "#ecfdf5", "#a7f3d0", "#047857"
-        msg = "일치율이 높은 후보가 있어요. 1위 물품부터 확인해 보세요."
+        bg, msg = "#b9ecd6", "일치율이 높은 후보가 있어요. 1위 물품부터 확인해 보세요."
     elif best_score >= 50:
-        bg, bd, fg = "#eff6ff", "#bfdbfe", "#1d4ed8"
-        msg = "비슷한 후보를 찾았어요. 사진과 설명을 꼼꼼히 비교해 보세요."
+        bg, msg = "#bfe0ff", "비슷한 후보를 찾았어요. 사진과 설명을 꼼꼼히 비교해 보세요."
     else:
-        bg, bd, fg = "#fffbeb", "#fde68a", "#b45309"
-        msg = "일치율이 낮아요. 색상, 장소, 날짜를 더 입력하면 정확도가 올라가요."
-    return (
-        f"<div style='margin-bottom:14px; padding:11px 16px; background:{bg}; border:1px solid {bd}; "
-        f"color:{fg}; border-radius:12px; font-size:13.5px; font-weight:600;'>{msg}</div>"
-    )
+        bg, msg = "#ffe08a", "일치율이 낮아요. 색상, 장소, 날짜를 더 입력하면 정확도가 올라가요."
+    return f"<div class='advice' style='background:{bg};'>{msg}</div>"
+
 
 def run_matching_and_format(query: dict, extra_badges: list = None, ai_note: str = ""):
     if not os.path.exists(CSV_PATH):
         err_html = (
-            "<div style='padding:20px; background:#fef2f2; color:#b91c1c; border-radius:12px;'>"
+            "<div class='advice' style='background:#ffb9a0;'>"
             "<b>data/found_items_detail.csv</b> 파일이 없습니다. "
             "먼저 <code>main.py</code>를 실행해 데이터를 수집해 주세요.</div>"
         )
@@ -391,19 +732,18 @@ def run_matching_and_format(query: dict, extra_badges: list = None, ai_note: str
 
     top5 = search_top5_items(CSV_PATH, query)
     summary_html = build_query_summary_html(query, extra_badges, ai_note)
-    if not top5.empty:
-        best_score = float(top5["similarity_score"].max())
-        summary_html += build_advice_html(best_score)
-        
+
     if top5.empty:
         return (
             summary_html,
-            "<p style='color:#64748b; text-align:center; paddsing:40px;'>일치하는 습득물이 없습니다.</p>",
+            "<p style='color:#64748b; text-align:center; padding:40px;'>일치하는 습득물이 없습니다.</p>",
             None,
         )
 
-    # TOP 5 결과 카드 생성
-    cards_html = "<div style='display:flex; flex-direction:column; gap:14px; max-height:600px; overflow-y:auto; padding:4px 6px 4px 2px;'>"
+    summary_html += build_advice_html(float(top5["similarity_score"].max()))
+
+    # TOP 5 결과 카드 생성 (3개 높이만큼 보이고 스크롤)
+    cards_html = "<div style='display:flex; flex-direction:column; gap:16px; max-height:600px; overflow-y:auto; padding:4px 8px 8px 2px;'>"
 
     for rank, (_, item) in enumerate(top5.iterrows(), start=1):
         img_url = str(item.get("fdFilePathImg", "")).strip()
@@ -418,62 +758,43 @@ def run_matching_and_format(query: dict, extra_badges: list = None, ai_note: str
         fd_ymd = esc(clean(item.get("fdYmd")))
         tel_raw = clean(item.get("tel"), "")
         has_tel = len(re.sub(r"\D", "", tel_raw)) >= 7
-        tel_html = f"<span><b>연락처</b> {esc(tel_raw)}</span>" if has_tel else ""
+        tel_html = f"<span><b>TEL</b>{esc(tel_raw)}</span>" if has_tel else ""
 
         uniq_raw = clean(item.get("uniq"), "").replace("\n", " ")
         uniq = esc(uniq_raw[:170]) + ("..." if len(uniq_raw) > 170 else "")
 
-        # 1위 강조 스타일
         is_first = (rank == 1)
-        card_border = "2px solid #3b82f6" if is_first else "1px solid #e2e8f0"
-        card_bg = "linear-gradient(to right, #ffffff, #f8faff)" if is_first else "#ffffff"
-        rank_badge = (
-            "<span style='background:linear-gradient(135deg,#2563eb,#4f46e5); color:#fff; font-size:12px; font-weight:800; padding:3px 10px; border-radius:8px; letter-spacing:0.3px;'>1위 BEST MATCH</span>"
-            if is_first else
-            f"<span style='background:#f1f5f9; color:#475569; font-size:12px; font-weight:700; padding:3px 10px; border-radius:8px;'>{rank}위</span>"
-        )
-
-        # 유사도 프로그레스 바 색상
-        bar_color = "#2563eb" if score >= 80 else ("#0ea5e9" if score >= 50 else "#94a3b8")
-        cl_html = f"<span style='font-size:12.5px; color:#64748b;'>({prdt_cl})</span>" if prdt_cl else ""
+        stamp = "<span class='stamp'>BEST</span>" if is_first else ""
+        cl_html = f"<span class='t-cl'>{prdt_cl}</span>" if prdt_cl else ""
+        bar_color = "#ff5a1f" if score >= 80 else ("#ffc933" if score >= 50 else "#cfc6b0")
+        fit = "contain" if is_no_img else "cover"
 
         cards_html += f"""
-        <div class="result-card" style="border:{card_border}; background:{card_bg}; border-radius:16px; padding:18px; display:flex; gap:18px; align-items:stretch; box-shadow:0 4px 14px rgba(15,23,42,0.04);">
-            <!-- 좌측 썸네일 -->
-            <div style="width:136px; height:136px; border-radius:12px; overflow:hidden; border:1px solid #e2e8f0; background:#f8fafc; flex-shrink:0;">
-                <img src="{esc(img_url)}" alt="{prdt_nm}" style="width:100%; height:100%; object-fit:{'contain' if is_no_img else 'cover'};" />
+        <div class="ticket{' first' if is_first else ''}">
+            <div class="t-stub">
+                <div class="t-no">{rank:02d}</div>
+                <div class="t-lab">RANK</div>
             </div>
-
-            <!-- 우측 상세 정보 -->
-            <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; min-width:0;">
-                <div>
-                    <!-- 상단 타이틀 및 점수 -->
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                            {rank_badge}
-                            <span style="font-size:18px; font-weight:800; color:#0f172a;">{prdt_nm}</span>
-                            {cl_html}
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:13px; font-weight:700; color:{bar_color};">일치율 {score:.1f}%</span>
-                            <div style="width:80px; height:7px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
-                                <div style="width:{min(score, 100)}%; height:100%; background:{bar_color}; border-radius:999px;"></div>
-                            </div>
-                        </div>
+            <div class="t-img">
+                <img src="{esc(img_url)}" alt="{prdt_nm}" style="object-fit:{fit};" />
+            </div>
+            <div class="t-body">
+                <div class="t-head">
+                    <div class="t-titles">
+                        <div><span class="t-name">{prdt_nm}</span>{stamp}</div>
+                        {cl_html}
                     </div>
-
-                    <!-- 메타 정보 -->
-                    <div style="display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13.5px; color:#334155; margin-bottom:10px;">
-                        <span><b>보관기관</b> {dep_place}</span>
-                        <span><b>습득일</b> {fd_ymd}</span>
-                        {tel_html}
+                    <div class="t-score">
+                        <div class="t-pct">{score:.0f}<small>%</small></div>
+                        <div class="t-bar"><i style="width:{min(score, 100)}%; background:{bar_color};"></i></div>
                     </div>
                 </div>
-
-                <!-- 하단 상세 설명 박스 -->
-                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:9px 12px; font-size:13px; color:#475569; line-height:1.45;">
-                    {uniq if uniq else '상세 설명 없음'}
+                <div class="t-meta">
+                    <span><b>PLACE</b>{dep_place}</span>
+                    <span><b>DATE</b>{fd_ymd}</span>
+                    {tel_html}
                 </div>
+                <div class="t-desc">{uniq if uniq else '상세 설명 없음'}</div>
             </div>
         </div>
         """
@@ -508,7 +829,7 @@ def search_by_text(item_name, color, place, lost_date):
 
 def search_by_image(image_path, place, lost_date):
     if not image_path:
-        warn = "<div style='padding:16px; background:#fffbeb; color:#b45309; border-radius:12px;'>분실물 사진을 먼저 업로드해 주세요.</div>"
+        warn = "<div class='advice' style='background:#ffe08a;'>분실물 사진을 먼저 업로드해 주세요.</div>"
         return warn, "", None
 
     info = analyze_lost_item_image(image_path)
@@ -517,7 +838,7 @@ def search_by_image(image_path, place, lost_date):
         "color": info.get("color", ""),
         "place": place or "",
         "lost_date": lost_date or "",
-        "features": info.get("features", "")
+        "features": info.get("features", ""),
     }
     ai_note = f"<b>AI 시각 특징 분석:</b> {esc(info.get('features', ''))}"
     return run_matching_and_format(query, None, ai_note)
@@ -525,12 +846,12 @@ def search_by_image(image_path, place, lost_date):
 
 def search_by_voice(audio_path):
     if not audio_path:
-        warn = "<div style='padding:16px; background:#fffbeb; color:#b45309; border-radius:12px;'>마이크로 음성을 녹음하거나 오디오 파일을 업로드해 주세요.</div>"
+        warn = "<div class='advice' style='background:#ffe08a;'>마이크로 음성을 녹음하거나 오디오 파일을 업로드해 주세요.</div>"
         return warn, "", None
 
     recognized_text = speech_to_text(audio_path)
     if not recognized_text:
-        warn = "<div style='padding:16px; background:#fef2f2; color:#b91c1c; border-radius:12px;'>음성을 인식하지 못했습니다. 다시 시도해 주세요.</div>"
+        warn = "<div class='advice' style='background:#ffb9a0;'>음성을 인식하지 못했습니다. 다시 시도해 주세요.</div>"
         return warn, "", None
 
     query = parse_speech_to_query(recognized_text)
@@ -540,7 +861,7 @@ def search_by_voice(audio_path):
 
 def search_by_document(doc_file):
     if not doc_file:
-        warn = "<div style='padding:16px; background:#fffbeb; color:#b45309; border-radius:12px;'>분실물 신고서 파일(PDF/이미지)을 업로드해 주세요.</div>"
+        warn = "<div class='advice' style='background:#ffe08a;'>분실물 신고서 파일(PDF/이미지)을 업로드해 주세요.</div>"
         return warn, "", None
 
     file_path = doc_file if isinstance(doc_file, str) else doc_file.name
@@ -556,78 +877,94 @@ def search_by_document(doc_file):
     ai_note = f"<b>신고서 추출 텍스트:</b> {esc(raw_preview)}..."
     return run_matching_and_format(query, None, ai_note)
 
-
+def show_tts_when_ready(fn):
+    """결과에 음성이 있을 때만 음성 박스를 보여줌"""
+    def inner(*args, **kwargs):
+        summary, cards, tts = fn(*args, **kwargs)
+        return summary, cards, gr.update(value=tts, visible=bool(tts))
+    return inner
 # =====================================
-# 초기 안내 화면 HTML
+# 초기 안내 화면 / 헤더 HTML
 # =====================================
 EMPTY_STATE_HTML = """
-<div style="text-align:center; padding:56px 16px; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:16px; color:#64748b;">
-    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block; margin:0 auto 12px;">
-        <circle cx="11" cy="11" r="7"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+<div class="empty">
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+        <path d="M32 4 V14" stroke="#17233b" stroke-width="3" stroke-linecap="round"/>
+        <rect x="12" y="14" width="40" height="44" rx="8" fill="#ffc933" stroke="#17233b" stroke-width="3"/>
+        <circle cx="32" cy="25" r="5" fill="#fffaf0" stroke="#17233b" stroke-width="3"/>
+        <path d="M22 40 H42 M22 48 H36" stroke="#17233b" stroke-width="3" stroke-linecap="round"/>
     </svg>
-    <div style="font-size:16px; font-weight:700; color:#334155; margin-bottom:8px; white-space:nowrap;">
-        분실물을 조회하세요
-    </div>
-    <div style="font-size:12.5px; line-height:1.8; white-space:nowrap;">
-        <div>텍스트뿐 아니라 <b>사진, 음성, 신고서(PDF/이미지)</b>로도 검색할 수 있어요</div>
-        <div>AI가 특징을 분석해 가장 유사한 습득물 TOP 5를 찾아드립니다</div>
+    <div class="e-title">아직 접수된 분실물이 없어요</div>
+    <div class="e-desc">
+        텍스트뿐 아니라 <b>사진 · 음성 · 신고서(PDF/이미지)</b>로도 접수할 수 있어요.<br/>
+        AI가 특징을 분석해 가장 유사한 분실물 TOP 5를 찾아드립니다.
     </div>
 </div>
+"""
+
+_TICKER_ITEMS = ["WALLET", "EARPHONES", "UMBRELLA", "KEYS", "PHONE", "BAG", "WATCH", "GLOVES", "HAT", "JACKET", "SCARF", "GLASSES"]
+_TICKER = "".join(f"<span>{t}</span><span>/</span>" for t in _TICKER_ITEMS)
+
+HEADER_HTML = f"""
+<div class="site-header">
+    <div class="brand">
+        <div class="brand-mark">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#17233b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                <line x1="21" y1="21" x2="15.6" y2="15.6"></line>
+            </svg>
+        </div>
+        <div class="brand-name"><span class="brand-ai">AI</span>유실물 센터</div>
+    </div>
+    <div class="brand-tag">MULTIMODAL · LOST &amp; FOUND</div>
+</div>
+
+<div class="hero">
+    <div>
+        <div class="hero-eyebrow">AI LOST &amp; FOUND CENTER</div>
+        <h1 class="hero-headline">아 맞다!<br/><span class="hl">내꺼!</span></h1>
+        <p class="hero-desc">사진 · 음성 · 신고서 · 텍스트, 편한 방식으로 접수하세요.<br/>전국 습득물 중 가장 비슷한 물건을 찾아드립니다.</p>
+    </div>
+    <svg class="hero-tag" viewBox="0 0 140 200" width="140" height="200">
+        <path d="M70 0 V40" stroke="#17233b" stroke-width="3"/>
+        <path d="M30 40 H110 a10 10 0 0 1 10 10 V176 a10 10 0 0 1 -10 10 H30 a10 10 0 0 1 -10 -10 V50 a10 10 0 0 1 10 -10 Z" fill="#ff5a1f" stroke="#17233b" stroke-width="3"/>
+        <circle cx="70" cy="60" r="8" fill="#f3ecde" stroke="#17233b" stroke-width="3"/>
+        <text x="70" y="112" text-anchor="middle" font-family="Black Han Sans, sans-serif" font-size="22" fill="#fffaf0">주인</text>
+        <text x="70" y="144" text-anchor="middle" font-family="Black Han Sans, sans-serif" font-size="22" fill="#17233b">찾아요!</text>
+    </svg>
+</div>
+
+<div class="ticker"><div class="ticker-track">{_TICKER}{_TICKER}</div></div>
 """
 
 
 # =====================================
 # Gradio UI 구성
 # =====================================
-theme = gr.themes.Soft(primary_hue="blue", neutral_hue="slate").set(
+theme = gr.themes.Soft(primary_hue="orange", neutral_hue="stone").set(
     block_title_background_fill="transparent",
     block_title_padding="0",
-    block_title_text_color="#475569",
-    block_title_text_weight="600",
+    block_title_text_color="#17233b",
+    block_title_text_weight="700",
     block_label_background_fill="transparent",
-    block_label_text_color="#475569",
+    block_label_text_color="#17233b",
     block_shadow="none",
     input_shadow="none",
-    input_background_fill="#f1f5f9",
-    input_border_color="#cbd5e1",
-    input_border_width="1px",
-    input_background_fill_focus="#ffffff",
-    input_border_color_focus="#3b82f6",
+    input_background_fill="#fffdf7",
+    input_border_color="#17233b",
+    input_border_width="2px",
+    input_background_fill_focus="#fffdf7",
+    input_border_color_focus="#ff5a1f",
 )
 
 with gr.Blocks(title="AI 유실물 센터") as demo:
 
-    # 상단 로고 바 + 히어로
-    gr.HTML(
-        """
-        <div class="site-header">
-            <div class="brand">
-                <div class="brand-mark">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="10.5" cy="10.5" r="6.5"></circle>
-                        <line x1="21" y1="21" x2="15.6" y2="15.6"></line>
-                        <path d="M8 10.5l2 2 3.5-4"></path>
-                    </svg>
-                </div>
-                <div class="brand-name"><span class="brand-ai">AI</span>유실물 센터</div>
-            </div>
-            <div class="brand-tag">Lost &amp; Found AI</div>
-        </div>
-
-        <div class="hero">
-            <div class="hero-eyebrow">멀티모달 AI 분실물 매칭</div>
-            <h1 class="hero-headline"> 아 맞다 ! <span class="grad"> 내꺼 !</span></h1>
-
-        </div>
-        """,
-        elem_classes=["hero-wrap"],
-    )
+    gr.HTML(HEADER_HTML, elem_classes=["hero-wrap"])
 
     with gr.Row(equal_height=True):
-        # 좌측 입력 패널 (비율 5)
+        # 좌측: 접수 창구
         with gr.Column(scale=5, elem_classes=["input-panel"]):
-            gr.Markdown("### 검색 방식 선택", elem_classes=["panel-title"])
+            gr.Markdown("### 접수 창구", elem_classes=["panel-title"])
 
             with gr.Tabs():
                 # 1. 텍스트 검색
@@ -636,11 +973,11 @@ with gr.Blocks(title="AI 유실물 센터") as demo:
                     t_color = gr.Textbox(label="대표 색상", placeholder="예: 검정, 회색, 파랑")
                     t_place = gr.Textbox(label="분실 장소", placeholder="예: 인하대학교, 목동실내빙상장")
                     t_date = gr.DateTime(label="분실 날짜", include_time=False, type="string")
-                    btn_text = gr.Button("검색", elem_classes=["primary-search-btn"])
+                    btn_text = gr.Button("접수하고 찾기", elem_classes=["primary-search-btn"])
 
                 # 2. 사진 분석 검색
                 with gr.Tab("사진"):
-                    gr.Markdown("**분실물 사진** (동일 모델 사진도 괜찮아요)")
+                    gr.Markdown("**분실물 사진**")
                     i_img = gr.Image(
                         type="filepath",
                         show_label=False,
@@ -650,53 +987,52 @@ with gr.Blocks(title="AI 유실물 센터") as demo:
                     )
                     i_place = gr.Textbox(label="분실 장소 (선택)", placeholder="예: 목동실내빙상장")
                     i_date = gr.DateTime(label="분실 날짜 (선택)", include_time=False, type="string")
-                    btn_img = gr.Button("분석 후 검색", elem_classes=["primary-search-btn"])
+                    btn_img = gr.Button("분석하고 찾기", elem_classes=["primary-search-btn"])
 
                 # 3. 음성 검색
                 with gr.Tab("음성"):
                     gr.Markdown(
-                        "<div style='font-size:13px; color:#475569; background:#f1f5f9; padding:10px 12px; border-radius:10px; margin-bottom:8px;'>"
-                        "<b>예시:</b> “인하대학교에서 검정색 카드 지갑을 잃어버렸어요”</div>"
+                        "<div style='font-size:13px; color:#17233b; background:#ffe9a8; border:2px solid #17233b; padding:10px 12px; border-radius:10px; margin-bottom:8px;'>"
+                        "<b>예시</b> “인하대학교에서 검정색 카드 지갑을 잃어버렸어요”</div>"
                     )
                     v_audio = gr.Audio(
                         sources=["microphone", "upload"],
                         type="filepath",
                         label="마이크 녹음 또는 음성 파일 업로드",
                     )
-                    btn_voice = gr.Button("인식 후 검색", elem_classes=["primary-search-btn"])
+                    btn_voice = gr.Button("인식하고 찾기", elem_classes=["primary-search-btn"])
 
                 # 4. 신고서 OCR 검색
                 with gr.Tab("문서"):
                     gr.Markdown(
-                        "<div style='font-size:13px; color:#475569; background:#f1f5f9; padding:10px 12px; border-radius:10px; margin-bottom:8px;'>"
-                        "분실물 신고서 <b>PDF 또는 촬영 이미지(.jpg, .png)</b>를 올리면 자동으로 항목을 추출합니다.</div>"
+                        "<div style='font-size:13px; color:#17233b; background:#ffe9a8; border:2px solid #17233b; padding:10px 12px; border-radius:10px; margin-bottom:8px;'>"
+                        "분실물 신고서 <b>PDF 또는 촬영 이미지(.jpg, .png)</b>를 올리면 자동으로 검색합니다.</div>"
                     )
                     d_file = gr.File(
                         file_types=[".pdf", ".png", ".jpg", ".jpeg"],
                         label="신고서 파일 업로드",
                     )
-                    btn_doc = gr.Button("분석 후 검색", elem_classes=["primary-search-btn"])
+                    btn_doc = gr.Button("분석하고 찾기", elem_classes=["primary-search-btn"])
 
-        # 우측 결과 패널 (비율 7)
+        # 우측: 보관표 결과
         with gr.Column(scale=7, elem_classes=["result-panel"]):
-            gr.Markdown("### 실시간 AI 매칭 결과 (TOP 5)", elem_classes=["panel-title"])
+            gr.Markdown("### 매칭된 분실물 TOP 5", elem_classes=["panel-title"])
             out_summary = gr.HTML(value="")
             out_cards = gr.HTML(value=EMPTY_STATE_HTML)
             out_tts = gr.Audio(
                 label="AI 음성 브리핑",
                 autoplay=True,
                 interactive=False,
+                visible=False,
                 elem_classes=["tts-box"],
             )
 
     outputs = [out_summary, out_cards, out_tts]
 
-    btn_text.click(fn=search_by_text, inputs=[t_item, t_color, t_place, t_date], outputs=outputs, show_progress="full")
-    btn_img.click(fn=search_by_image, inputs=[i_img, i_place, i_date], outputs=outputs, show_progress="full")
-    btn_voice.click(fn=search_by_voice, inputs=[v_audio], outputs=outputs, show_progress="full")
-    btn_doc.click(fn=search_by_document, inputs=[d_file], outputs=outputs, show_progress="full")
-
+    btn_text.click(fn=show_tts_when_ready(search_by_text), inputs=[t_item, t_color, t_place, t_date], outputs=outputs, show_progress="full")
+    btn_img.click(fn=show_tts_when_ready(search_by_image), inputs=[i_img, i_place, i_date], outputs=outputs, show_progress="full")
+    btn_voice.click(fn=show_tts_when_ready(search_by_voice), inputs=[v_audio], outputs=outputs, show_progress="full")
+    btn_doc.click(fn=show_tts_when_ready(search_by_document), inputs=[d_file], outputs=outputs, show_progress="full")
 
 if __name__ == "__main__":
     demo.launch(inbrowser=True, css=CUSTOM_CSS, theme=theme)
-

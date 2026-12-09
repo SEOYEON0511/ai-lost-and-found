@@ -6,7 +6,7 @@ from azure.ai.documentintelligence import DocumentIntelligenceClient
 from openai import AzureOpenAI
 
 load_dotenv()
-
+ 
 DOC_ENDPOINT = os.getenv("AZURE_DOC_ENDPOINT") or os.getenv("AZURE_OPENAI_ENDPOINT")
 DOC_KEY = os.getenv("AZURE_DOC_KEY") or os.getenv("AZURE_OPENAI_API_KEY")
 

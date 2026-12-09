@@ -8,3 +8,4 @@ gradio
 azure-cognitiveservices-speech
 azure-ai-documentintelligence
 azure-core 
+ 

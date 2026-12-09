@@ -4,7 +4,8 @@
 
 경찰청 습득물 공공 데이터를 수집하고, 사용자가 입력한 방식(텍스트·사진·음성·신고서)을 하나의 검색 조건(물품·색상·장소·날짜)으로 변환해 가장 유사한 습득물 **TOP 5**를 일치율과 함께 보여줍니다. 결과는 음성(TTS)으로도 브리핑해 줍니다.
 
-<img width="907" height="911" alt="main" src="https://github.com/user-attachments/assets/5d82d04e-871a-4853-ac0a-653c5878ca7e" />
+<img width="1072" height="976" alt="main" src="https://github.com/user-attachments/assets/27ef0832-52e6-4f7a-97be-c2896c2155b4" />
+
 ---
  
 ## 주요 기능

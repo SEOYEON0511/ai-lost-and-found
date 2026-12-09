@@ -234,11 +234,23 @@ footer { display: none !important; }
 
 .panel-title h3::before {
     content: "";
-    width: 14px; height: 14px;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    margin: 0 4px 0 4px;
     background: var(--orange);
     border: 2.5px solid var(--ink);
     border-radius: 4px;
     transform: rotate(45deg);
+}
+
+/* 제목 박스가 도형을 자르지 않게 */
+.panel-title,
+.panel-title .prose,
+.panel-title .md,
+.panel-title h3 {
+    overflow: visible !important;
+    padding-left: 4px !important;
 }
 
 /* ---------- 탭: 번호표 스타일 ---------- */

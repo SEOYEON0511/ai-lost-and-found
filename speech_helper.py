@@ -6,7 +6,7 @@ import azure.cognitiveservices.speech as speechsdk
 from openai import AzureOpenAI
 
 load_dotenv()
-
+ 
 SPEECH_KEY = os.getenv("AZURE_SPEECH_KEY")
 SPEECH_REGION = os.getenv("AZURE_SPEECH_REGION", "koreacentral")
 

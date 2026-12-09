@@ -4,7 +4,7 @@ import base64
 from dotenv import load_dotenv
 from ultralytics import YOLO
 from openai import AzureOpenAI
-
+ 
 load_dotenv()
 
 # 1. YOLO 모델 로드
